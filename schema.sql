@@ -18,22 +18,21 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 CREATE TABLE IF NOT EXISTS change_requests (
     number INTEGER PRIMARY KEY AUTOINCREMENT,
-    class_id TEXT NOT NULL,
-    booking_id TEXT NOT NULL,
-    new_value TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Waiting'
+    booking_id TEXT,
+    new_class_id TEXT,
+    status TEXT DEFAULT 'waiting'
 );
 
-INSERT OR IGNORE INTO classes (class_id, name, day, time, spots_left) VALUES
-('C1', 'Yoga', 'Monday', '10:00 AM', 10),
-('C2', 'Pilates', 'Tuesday', '11:00 AM', 8),
-('C3', 'Zumba', 'Wednesday', '6:00 PM', 12),
-('C4', 'Spin Class', 'Thursday', '5:00 PM', 15),
-('C5', 'Kickboxing', 'Friday', '7:00 PM', 10);
+INSERT OR IGNORE INTO classes VALUES
+    ('C10', 'Spin', 'Monday', '6:00 PM', 4),
+    ('C11', 'Yoga', 'Monday', '7:00 AM', 10),
+    ('C12', 'HIIT', 'Tuesday', '6:30 PM', 6),
+    ('C13', 'Pilates', 'Wednesday', '9:00 AM', 8),
+    ('C14', 'Spin', 'Thursday', '6:00 PM', 0),
+    ('C15', 'Strength', 'Friday', '5:30 PM', 5),
+    ('C16', 'Yoga', 'Saturday', '10:00 AM', 12);
 
-INSERT OR IGNORE INTO bookings (booking_id, member, class_id, status) VALUES
-('B1', 'Alice', 'C1', 'confirmed'),
-('B2', 'Bob', 'C2', 'confirmed'),
-('B3', 'Charlie', 'C3', 'cancelled'),
-('B4', 'David', 'C4', 'confirmed'),
-('B5', 'Eve', 'C5', 'confirmed');
+INSERT OR IGNORE INTO bookings VALUES
+    ('K500', 'Sam Ortiz', 'C10', 'booked'),
+    ('K501', 'Priya Shah', 'C12', 'booked'),
+    ('K502', 'Jordan Lee', 'C13', 'cancelled');
