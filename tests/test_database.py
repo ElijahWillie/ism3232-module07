@@ -67,3 +67,31 @@ def test_a_request_can_only_be_decided_once(tmp_path):
     assert not database.decide_request(db_file, number, approve=True)
     assert database.find_booking(db_file, "K501")["class_id"] == "C12"
     assert not database.decide_request(db_file, 999, approve=True)
+
+
+def test_bookings_by_status_counts_each_status(tmp_path):
+    db_file = make_db(tmp_path)
+    assert database.bookings_by_status(db_file) == [
+        {"status": "booked", "bookings": 2},
+        {"status": "cancelled", "bookings": 1},
+    ]
+
+
+def test_set_spots_left_changes_only_that_class(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_spots_left(db_file, "C14", 3)
+    assert database.find_class(db_file, "C14")["spots_left"] == 3
+    assert database.find_class(db_file, "C10")["spots_left"] == 4
+
+
+def test_class_ids_lists_every_class(tmp_path):
+    db_file = make_db(tmp_path)
+    assert database.class_ids(db_file) == [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+    ]

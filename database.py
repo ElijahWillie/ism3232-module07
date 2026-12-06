@@ -4,6 +4,9 @@
 import sqlite3
 
 
+# ---------- your base code ----------
+
+
 def query_all(db_file, sql, values=()):
     """Run a SELECT and return every row as a dictionary."""
     conn = sqlite3.connect(db_file)
@@ -39,6 +42,9 @@ def create_tables(db_file):
     conn.executescript(script)
     conn.commit()
     conn.close()
+
+
+# ---------- lookups (read only) ----------
 
 
 def find_classes_on(db_file, day):
@@ -83,6 +89,9 @@ def list_requests(db_file):
 def all_bookings(db_file):
     """Every booking, in booking ID order."""
     return query_all(db_file, "SELECT * FROM bookings ORDER BY booking_id")
+
+
+# ---------- changes ----------
 
 
 def add_request(db_file, booking_id, new_class_id):
@@ -131,3 +140,27 @@ def reject_request(db_file, number):
     if decide_request(db_file, number, approve=False):
         return f"Request {number} was rejected."
     return f"Request {number} is not waiting, so nothing changed."
+
+
+# ---------- staff tab ----------
+
+
+def bookings_by_status(db_file):
+    """Return how many bookings have each status."""
+    sql = "SELECT status, COUNT(*) AS bookings FROM bookings GROUP BY status ORDER BY status"
+    return query_all(db_file, sql)
+
+
+def set_spots_left(db_file, class_id, spots_left):
+    """Set how many spots are left in one class."""
+    change(
+        db_file,
+        "UPDATE classes SET spots_left = ? WHERE class_id = ?",
+        (spots_left, class_id),
+    )
+
+
+def class_ids(db_file):
+    """Return every class ID, in order, for the edit form's dropdown."""
+    rows = query_all(db_file, "SELECT class_id FROM classes ORDER BY class_id")
+    return [row["class_id"] for row in rows]
