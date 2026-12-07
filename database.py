@@ -44,7 +44,15 @@ def create_tables(db_file):
     conn.close()
 
 
-# ---------- lookups (read only) ----------
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS bookings")
+    conn.execute("DROP TABLE IF EXISTS classes")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)
 
 
 def find_classes_on(db_file, day):
@@ -89,9 +97,6 @@ def list_requests(db_file):
 def all_bookings(db_file):
     """Every booking, in booking ID order."""
     return query_all(db_file, "SELECT * FROM bookings ORDER BY booking_id")
-
-
-# ---------- changes ----------
 
 
 def add_request(db_file, booking_id, new_class_id):
@@ -140,9 +145,6 @@ def reject_request(db_file, number):
     if decide_request(db_file, number, approve=False):
         return f"Request {number} was rejected."
     return f"Request {number} is not waiting, so nothing changed."
-
-
-# ---------- staff tab ----------
 
 
 def bookings_by_status(db_file):

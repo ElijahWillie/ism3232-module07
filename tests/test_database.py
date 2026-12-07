@@ -95,3 +95,20 @@ def test_class_ids_lists_every_class(tmp_path):
         "C15",
         "C16",
     ]
+
+
+def test_reset_database_brings_back_the_sample_data(tmp_path):
+    db_file = make_db(tmp_path)
+    number = database.add_request(db_file, "K501", "C10")
+    database.decide_request(db_file, number, approve=True)
+    database.set_spots_left(db_file, "C14", 3)
+    database.reset_database(db_file)
+    assert database.find_booking(db_file, "K501")["class_id"] == "C12"
+    assert database.find_class(db_file, "C14")["spots_left"] == 0
+    assert count_rows(db_file, "change_requests") == 0
+
+
+def test_sql_in_an_id_is_treated_as_text(tmp_path):
+    db_file = make_db(tmp_path)
+    assert database.find_booking(db_file, "K500'; DROP TABLE bookings;--") is None
+    assert count_rows(db_file, "bookings") == 3

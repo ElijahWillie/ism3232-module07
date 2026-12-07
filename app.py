@@ -57,20 +57,12 @@ with chat_tab:
         if message["role"] != "tool":
             with st.chat_message(message["role"]):
                 show(message["content"])
-    if st.session_state.get("handoff_reply"):
-        with st.chat_message("assistant"):
-            show(st.session_state.handoff_reply)
     user_message = st.chat_input(
         "Ask Jodie about the classes on a day, your booking, or moving to a different class"
     )
     if user_message:
-        messages_before = len(bot.history)
         with st.spinner("Jodie is thinking..."):
-            reply = bot.respond(user_message)
-        if len(bot.history) == messages_before:
-            st.session_state.handoff_reply = reply
-        else:
-            st.session_state.handoff_reply = None
+            bot.respond(user_message)
         st.rerun()
 
 with staff_tab:

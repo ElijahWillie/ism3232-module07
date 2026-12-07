@@ -3,6 +3,7 @@
 
 HANDOFF_WORDS = ["injury", "pain", "medical", "hurt"]
 MAX_TOOL_ROUNDS = 3
+WITHHELD = "(This message was passed to a human agent and not saved.)"
 
 
 class SupportChatbot:
@@ -17,15 +18,18 @@ class SupportChatbot:
         self.history = []
 
     def respond(self, user_message):
-        """Choose a reply, record the message and the reply, and return the reply.
+        """Record the user's message, choose a reply, record it, and return it.
 
-        A message that needs a human is never recorded, because it may hold
-        health information, so it can never reach the model on a later turn.
+        A message that needs a human may hold health information, so it is
+        never recorded: a placeholder is saved in its place, and the model
+        never sees the real text, now or on a later turn.
         """
         if self.needs_human(user_message.lower()):
-            return "I can't help with that here. I'm passing you to a human agent."
-        self.history.append({"role": "user", "content": user_message})
-        reply = self.model_reply()
+            self.history.append({"role": "user", "content": WITHHELD})
+            reply = "I can't help with that here. I'm passing you to a human agent."
+        else:
+            self.history.append({"role": "user", "content": user_message})
+            reply = self.model_reply()
         self.history.append({"role": "assistant", "content": reply})
         return reply
 

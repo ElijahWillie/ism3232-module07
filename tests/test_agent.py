@@ -62,7 +62,13 @@ def test_handoff_words_never_reach_the_model_or_the_history(tmp_path):
     reply = bot.respond("My arm hurts from a workout, can you help me figure out why?")
     assert reply == "I can't help with that here. I'm passing you to a human agent."
     assert model.calls == 0
-    assert bot.history == []
+    assert bot.history == [
+        {
+            "role": "user",
+            "content": "(This message was passed to a human agent and not saved.)",
+        },
+        {"role": "assistant", "content": reply},
+    ]
 
 
 def test_silent_model_falls_back_to_keywords(tmp_path):
